@@ -1,0 +1,503 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare Spotify Wrapped Audio Twin clues and connect when you both agree.">
+<meta property="og:title" content="Twin Match">
+<meta property="og:description" content="Compare your Spotify Wrapped Audio Twin clues and connect when you both agree.">
+<meta property="og:type" content="website">
+<title>Twin Match – find your Spotify Audio Twin</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--bg:#121020;--card:#1d1930;--ink:#faf5ff;--mute:#c6bcd9;--line:#413858;--a:#e1fa87;--ai:#171f05;--w:#ffba90}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:26px 16px 60px}h1{font-size:clamp(28px,6vw,40px);margin:0 0 6px;letter-spacing:-.02em}h1 b{color:var(--a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}.mute{color:var(--mute);font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}input[type=text],textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:64px}button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 18px;background:var(--a);color:var(--ai);cursor:pointer}button.g{background:none;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.5}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--a);color:var(--ai)}.tag.l{background:var(--w);color:#000}
+.err{color:var(--w)}img.prev{max-width:100%;max-height:260px;border-radius:12px;margin-top:8px}[hidden]{display:none!important}
+main{max-width:960px}.intro{max-width:620px}.join-grid{display:grid;gap:16px;align-items:start}
+@media(min-width:760px){.join-grid{grid-template-columns: minmax(0,1fr) minmax(0,2fr)}.join-side{position:sticky;top:16px}.prev{max-height:55vh!important}}
+h2{font-size:20px;margin:0 0 6px}fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}
+legend{font-weight:700;padding:0}textarea{resize:vertical}.match-actions{margin-top:10px}
+#count{display:block;margin-top:6px}input[type=file]{max-width:100%;font:inherit}.tag{white-space:nowrap}
+.tag.l{background:var(--bg);color:var(--ink);border:1px solid var(--line)}.err:empty{display:none}
+
+body{background:radial-gradient(ellipse at top right,#33225b,transparent 48rem),var(--bg)}
+.margin-ripples{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+main{position:relative}
+@media (min-width:1000px) and (max-width:1080px) and (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference){
+  main{max-width:min(960px,calc(100% - 88px))}
+}
+.hero{
+  max-width:none;position:relative;isolation:isolate;overflow:hidden;
+  padding:clamp(22px,5vw,58px);margin-bottom:16px;border:1px solid #6853a7;border-radius:24px;
+  background:radial-gradient(ellipse at 80% 30%,#592e99 0%,#281747 49%,#171125 77%);
+}
+.hero h1,.saved-search h2,.match-reveal{
+  font-family:"Arial Black",system-ui,sans-serif;font-weight:950;letter-spacing:-.075em;
+}
+.hero h1{font-size:clamp(46px,9vw,104px);line-height:.83;max-width:max-content}
+.hero h1 b{display:block}.hero p{max-width:34ch;margin:20px 0}
+.hero .row{margin-top:16px}
+.hero-art{
+  position:absolute;z-index:-1;inset:0 0 0 44%;pointer-events:none;
+  background:
+    repeating-linear-gradient(127deg,transparent 0 20px,#f0caff18 21px 22px,transparent 23px 36px),
+    radial-gradient(ellipse at 70% 48%,#b858f182,transparent 69%);
+  mask-image:linear-gradient(90deg,transparent,#000 19%);
+}
+.contour-disc{
+  position:absolute;width:var(--disc-size,72%);aspect-ratio:1;left:var(--disc-left,3%);top:var(--disc-top,3%);
+  border-radius:50%;transform:rotate(var(--disc-angle,-28deg)) scaleY(.74);
+  background:
+    radial-gradient(ellipse at 50% 53%,#161126 0 7%,#fff2d9 8% 10%,#161126 11% 16%,transparent 17%),
+    repeating-radial-gradient(ellipse at 49% 52%,transparent 0 6%,#18082fbb 7%,#201235 8% 8.7%,transparent 9.4% 12%),
+    conic-gradient(from 35deg,#f6b898,#ba78ff,#71e8f2,#deff8b,#ffab97,#7a5cf9,#f6b898);
+  box-shadow:0 0 30px #b4a0ff6b,inset 0 0 15px #fff9;
+}
+.contour-disc + .contour-disc{--disc-size:67%;--disc-left:34%;--disc-top:32%;--disc-angle:24deg}
+@media(prefers-reduced-motion:no-preference){
+  .hero-art{animation:art-in .65s cubic-bezier(.2,.7,.25,1) backwards}
+  @keyframes art-in{from{opacity:0;transform:translateX(20px) scale(.96)}to{opacity:1;transform:none}}
+}
+@media(max-width:759px){
+  .hero{padding:24px 20px}
+  .hero-art{inset:0 0 auto 43%;height:clamp(118px,37vw,162px);
+    mask-image:linear-gradient(90deg,transparent,#000 19%),linear-gradient(#000 73%,transparent);
+    mask-composite:intersect}
+  .contour-disc{width:var(--disc-size,76%)}
+  .hero p{margin-top:40px}
+}
+#start{display:inline-block;color:var(--ai);background:var(--a);padding:10px 18px;border-radius:20px;text-decoration:none;font-weight:700}
+#count{margin:0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+input[type=number],select{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+select{color-scheme:dark}input:focus-visible,select:focus-visible,textarea:focus-visible,#start:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.chip-field{padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.chip-field:focus-within{border-color:var(--a)}.chip-entry{display:flex;gap:6px;align-items:center}
+.chip-entry input{min-width:0;border:0}.chip-entry button{padding:6px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 5px;padding:0}
+.chips:empty{display:none}.chip{display:flex;max-width:100%;align-items:center;gap:4px;padding:0 2px 0 10px;border-radius:19px;background:#34284f}
+.chip span{overflow-wrap:anywhere}.chip button{background:transparent;color:var(--ink);min-width:32px;min-height:32px;padding:0}.chip button:hover{color:var(--a)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.music-suggestions:empty{display:none}
+.music-suggestions{display:grid;gap:4px;margin-top:6px}
+.music-suggestions button{text-align:left;border-radius:8px;padding:6px 10px}
+.music-suggestions small{display:block;color:var(--mute);font-weight:400}
+.music-lookup{margin:4px 8px 0}
+.form-progress{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:.875rem;margin-bottom:20px}
+.entry-form{--chapter:#e1fa87;--chapter-bg:#32234b;border-color:var(--line);
+  background:linear-gradient(155deg,var(--chapter-bg),var(--card) 52%);border-top:4px solid var(--chapter)}
+.entry-form[data-chapter="2"]{--chapter:#80ece9;--chapter-bg:#183942}
+.entry-form[data-chapter="3"]{--chapter:#ffc194;--chapter-bg:#462b3a}
+.entry-form[data-chapter="4"]{--chapter:#d7afff;--chapter-bg:#3a2558}
+.form-progress progress{flex:1;min-width:0;height:9px;accent-color:var(--chapter)}
+.entry-step > legend{font-size:clamp(28px,5vw,42px);font-weight:850;letter-spacing:-.052em;
+  line-height:1.08;color:var(--chapter);margin-bottom:8px}
+.entry-step:not([hidden]){animation:chapter-in .22s ease-out}
+@keyframes chapter-in{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.entry-step:not([hidden]){animation:none}}
+.entry-step .fields{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}
+.step-actions{margin-top:18px}.step-actions button:last-of-type,.step-actions #step-next{margin-left:auto}
+.saved-search,.candidate.mutual-match{
+  background:
+    repeating-radial-gradient(ellipse at 107% -12%,transparent 0 21px,#d4adff33 23px 24px,transparent 25px 32px),
+    linear-gradient(125deg,#25153f 20%,#452176 72%,#6c2c7c);
+  border-color:#9574ca;
+}
+.saved-search{padding:clamp(20px,4vw,36px)}
+.saved-search h2{font-size:clamp(30px,6vw,54px);line-height:1;color:var(--a)}
+.place-input{position:relative}
+.country-flag{display:inline-block;flex:0 0 24px;width:24px;height:18px;background-image:url('/flags.png');background-size:624px 468px;pointer-events:none}
+.input-flag{position:absolute;z-index:1;left:10px;top:50%;transform:translateY(-50%)}
+.country-options{position:absolute;z-index:5;top:100%;left:0;width:max-content;min-width:100%;max-width:min(260px,65vw);max-height:235px;overflow:auto;margin:4px 0 0;padding:4px;list-style:none;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 10px 24px #0007}
+.country-options li{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer}
+.country-options li:hover,.country-options li[aria-selected=true]{background:#3e315d}
+.input-flag:not([hidden])+input{padding-left:41px}
+.place-input input:disabled{opacity:.65}
+.privacy-note{margin-top:22px;color:var(--mute);font-size:.875rem;max-width:640px}
+.privacy-note summary{cursor:pointer;color:var(--ink)}
+.privacy-note + .privacy-note{margin-top:12px}
+.privacy-note ol{padding-inline-start:1.4em}
+.privacy-note li + li{margin-top:8px}
+.privacy-note strong{color:var(--ink)}
+.join-grid>.card{margin:0}
+.reference summary{cursor:pointer;font-weight:700}
+.reference summary .mute{font-weight:400}
+@media(max-width:759px){.join-grid{gap:12px}.reference{padding:12px 16px}.hero{margin-bottom:16px}}
+.screenshot-settings summary{cursor:pointer;font-weight:700}
+.screenshot-settings img,.shared-shot{display:block;max-width:100%;max-height:380px;margin-top:12px;border-radius:12px}
+.activity{overflow:hidden;margin-top:22px}.activity h2{margin:0}
+.activity #activity-window{margin-top:8px;overflow:hidden;min-height:42px}
+.activity #activity-window p{margin:0;padding:5px 0}
+.activity-motion{animation:activity-in .25s ease-out}
+@keyframes activity-in{from{transform:translateY(12px);opacity:.25}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.activity-motion{animation:none}}
+.sign-group{margin:12px 0 0}
+.entry-step .sign-group legend{font-size:.875rem;font-weight:600;color:var(--ink);letter-spacing:normal;margin-bottom:5px}
+.sign-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sign-chips label{margin:0;position:relative;cursor:pointer}
+.sign-chips input{position:absolute;width:1px;height:1px;opacity:0}
+.sign-label{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:5px 10px;background:var(--bg);border:1px solid var(--line);border-radius:999px}
+.sign-chips label:hover .sign-label{border-color:var(--a)}
+.sign-chips input:checked+.sign-label{background:var(--a);border-color:var(--a);color:var(--ai)}
+.sign-chips input:focus-visible+.sign-label{outline:2px solid var(--a);outline-offset:2px}
+.candidate{border-left:3px solid var(--line)}.candidate:has(.tag:not(.l)){border-left-color:var(--a)}
+.candidate.mutual-match{border-left-color:#e1fa87}
+.mutual-match .match-actions{min-width:0;overflow-wrap:anywhere}
+.match-reveal{display:block;margin:0 0 12px;color:var(--a);font-size:clamp(30px,6vw,58px);line-height:1}
+.match-reveal-in{animation:match-reveal-in .32s ease-out}
+@keyframes match-reveal-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.match-reveal-in{animation:none}}
+#demo-notice a{color:var(--a)}
+.signed-in .hero{padding:18px 22px}
+.signed-in .hero h1 b{display:inline}
+.signed-in .hero-art{inset:0 0 0 55%;height:auto;opacity:.7}
+.signed-in .hero h1{font-size:clamp(30px,7vw,46px)}
+.signed-in .hero p,.signed-in .hero .row{display:none}
+.join-side{min-width:0;display:grid;gap:14px}
+.join-side>.card{margin:0}
+.join-side .activity{aspect-ratio:1;display:flex;flex-direction:column}
+.join-side .activity #activity-window{display:grid;align-content:center;flex:1}
+#dashboard-activity .activity{max-width:306px}
+.photo-picker{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;min-height:48px;padding:9px 12px;margin:12px 0 4px;border:1px solid var(--line);
+  border-radius:12px;background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.photo-picker:hover,.photo-picker:focus-within{border-color:var(--a)}
+.photo-picker:focus-within{outline:2px solid var(--a);outline-offset:2px}
+.photo-picker input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.photo-mark{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--a);color:var(--ai)}
+.file-name{margin:5px 0 0;overflow-wrap:anywhere}
+@media(max-width:759px){
+  .join-side{display:contents}.join-grid>#f{order:1}.join-side .activity{order:2;aspect-ratio:auto}
+  .join-side .activity #activity-window{display:block}#dashboard-activity .activity{max-width:none}
+}
+.activity-period{font-size:.75rem;color:var(--mute)}
+.activity-totals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.activity-totals div{display:flex;flex-direction:column-reverse;min-width:0;padding:8px 10px;border:1px solid var(--line);background:var(--bg);border-radius:10px}
+.activity-totals dt{color:var(--mute);font-size:.75rem}.activity-totals dd{font-size:1.5rem;font-weight:800;color:var(--a);margin:0}
+.activity-totals div:first-child{background:#302447}.activity-totals div:last-child{background:#1d303c}
+.activity-totals div:last-child dd{color:#80ece9}
+.activity #activity-window{min-height:62px}
+.activity-event{display:grid;gap:2px;padding:8px 0}
+.activity-event strong{font-size:.95rem}.activity-event time{color:var(--mute);font-size:.8rem}
+.activity-controls{margin-top:auto}
+.email-preview{margin-top:14px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.email-preview label{margin:0}.email-preview input{accent-color:var(--a);flex:0 0 auto}.email-preview p{margin:6px 0 0}
+input[type=email]{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.email-preview h3{margin:0 0 6px;font-size:1rem}.email-preview label[for]{margin-top:9px}
+.smoke-glass .card,.smoke-glass .hero{
+  backdrop-filter:blur(14px) saturate(1.3);
+}
+.smoke-glass .card{background-color:#1d1930bd}
+.smoke-glass .hero{
+  background:radial-gradient(ellipse at 80% 30%,#592e99d9 0%,#281747c4 49%,#171125dd 77%);
+}
+.smoke-glass .entry-form{
+  background:linear-gradient(155deg,color-mix(in srgb,var(--chapter-bg) 73%,transparent),#1d1930c7 58%);
+}
+.smoke-glass .saved-search,.smoke-glass .candidate.mutual-match{
+  background:
+    repeating-radial-gradient(ellipse at 107% -12%,transparent 0 21px,#d4adff33 23px 24px,transparent 25px 32px),
+    linear-gradient(125deg,#25153fc9 20%,#452176c9 72%,#6c2c7cc9);
+}
+.smoke-title,.smoke-title:disabled{background:none;color:inherit;font:inherit;letter-spacing:inherit;
+  text-align:left;padding:0;border-radius:4px;opacity:1}
+.smoke-title:focus-visible{outline:2px solid var(--a);outline-offset:5px}
+#smoke-playground{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;border:0;padding:0;background:transparent;color:var(--ink);overflow:hidden}
+#smoke-playground::backdrop{background:transparent}
+#smoke-playground .margin-ripples{touch-action:none;pointer-events:auto;mix-blend-mode:normal}
+.smoke-done{position:absolute;z-index:1;top:max(14px,env(safe-area-inset-top));
+  right:max(14px,env(safe-area-inset-right));min-height:44px}
+#smoke-unavailable{position:relative;margin:68px 16px 0;padding:12px 16px;width:fit-content;
+  border-radius:12px;background:var(--card)}
+</style></head><body><main>
+<header class="intro hero">
+  <div class="hero-art" aria-hidden="true"><span class="contour-disc"></span><span class="contour-disc"></span></div>
+  <h1><button id="smoke-title" class="smoke-title" type="button" aria-haspopup="dialog" aria-controls="smoke-playground" disabled>Twin <b>Match</b></button></h1>
+  <p>Find the listener Spotify Wrapped paired you with. We compare the clues on your card with what other listeners share about themselves and their twins.</p>
+  <div class="row"><a id="start" href="#twC" hidden>Start with your card</a><span id="count" class="mute"></span></div>
+</header>
+<section id="join" hidden>
+  <div class="join-grid">
+    <aside id="join-side" class="join-side" aria-label="Screenshot and activity">
+    <details id="reference" class="card reference">
+      <summary>Screenshot preview <span class="mute">(optional)</span></summary>
+      <label class="photo-picker" for="shot">
+        <span aria-hidden="true" class="photo-mark">+</span>
+        <span id="shot-label">Choose screenshot</span>
+        <input type="file" id="shot" accept="image/*" aria-labelledby="shot-label" aria-describedby="shot-help shot-name">
+      </label>
+      <p id="shot-name" class="file-name mute" hidden></p>
+      <p id="shot-help" class="mute">Choose from your photos or files. The preview stays on this device unless you share it.</p>
+      <img id="prev" class="prev" alt="Your Audio Twin screenshot" hidden>
+      <p id="preview-error" class="err" role="status"></p>
+    </details>
+<section id="activity" class="card activity" aria-labelledby="activity-heading">
+  <div class="row sp">
+    <h2 id="activity-heading">Recent activity</h2>
+    <span class="activity-period">Last 24 hours</span>
+  </div>
+  <dl class="activity-totals">
+    <div><dt>New searches</dt><dd id="activity-searches">&mdash;</dd></div>
+    <div><dt>Mutual connections</dt><dd id="activity-connections">&mdash;</dd></div>
+  </dl>
+  <div id="activity-window"><p class="mute">New searches and mutual connections will appear here.</p></div>
+  <div class="row sp activity-controls" id="activity-controls" hidden>
+    <span id="activity-position" class="mute"></span>
+  </div>
+</section>
+    </aside>
+    <form id="f" class="card entry-form" novalidate>
+      <div class="form-progress"><span id="step-label" aria-live="polite"></span><progress id="step-progress" value="1" max="4" aria-labelledby="step-label"></progress></div>
+      <fieldset data-step class="entry-step">
+        <legend tabindex="-1">Your twin at a glance</legend>
+        <div class="fields">
+          <div>
+            <label for="twC">Twin's country</label>
+            <div class="place-input">
+              <span id="twCountryFlag" class="country-flag input-flag" aria-hidden="true" hidden></span>
+              <input type="text" id="twC" maxlength="80" autocomplete="off" placeholder="Choose or type" role="combobox" aria-autocomplete="list" aria-controls="twCountryOptions" aria-expanded="false">
+              <ul id="twCountryOptions" class="country-options" role="listbox" aria-label="Countries" hidden></ul>
+            </div>
+          </div>
+          <div>
+            <label for="twCity">Twin's city or town</label>
+            <div class="place-input">
+              <span id="twCityFlag" class="country-flag input-flag" aria-hidden="true" hidden></span>
+              <input type="text" id="twCity" maxlength="60" list="twCities" autocomplete="off" placeholder="Pick country first" disabled>
+            </div>
+            <datalist id="twCities"></datalist>
+          </div>
+          <div><label for="twAge">Twin's age</label><input type="number" id="twAge" min="1" max="120"></div>
+        </div>
+        <fieldset class="sign-group">
+          <legend>Twin's star sign</legend>
+          <div class="sign-chips">
+            <label><input type="radio" name="twSign" value="Aries"><span class="sign-label"><span aria-hidden="true">&#9800;&#65039;</span> Aries</span></label>
+            <label><input type="radio" name="twSign" value="Taurus"><span class="sign-label"><span aria-hidden="true">&#9801;&#65039;</span> Taurus</span></label>
+            <label><input type="radio" name="twSign" value="Gemini"><span class="sign-label"><span aria-hidden="true">&#9802;&#65039;</span> Gemini</span></label>
+            <label><input type="radio" name="twSign" value="Cancer"><span class="sign-label"><span aria-hidden="true">&#9803;&#65039;</span> Cancer</span></label>
+            <label><input type="radio" name="twSign" value="Leo"><span class="sign-label"><span aria-hidden="true">&#9804;&#65039;</span> Leo</span></label>
+            <label><input type="radio" name="twSign" value="Virgo"><span class="sign-label"><span aria-hidden="true">&#9805;&#65039;</span> Virgo</span></label>
+            <label><input type="radio" name="twSign" value="Libra"><span class="sign-label"><span aria-hidden="true">&#9806;&#65039;</span> Libra</span></label>
+            <label><input type="radio" name="twSign" value="Scorpio"><span class="sign-label"><span aria-hidden="true">&#9807;&#65039;</span> Scorpio</span></label>
+            <label><input type="radio" name="twSign" value="Sagittarius"><span class="sign-label"><span aria-hidden="true">&#9808;&#65039;</span> Sagittarius</span></label>
+            <label><input type="radio" name="twSign" value="Capricorn"><span class="sign-label"><span aria-hidden="true">&#9809;&#65039;</span> Capricorn</span></label>
+            <label><input type="radio" name="twSign" value="Aquarius"><span class="sign-label"><span aria-hidden="true">&#9810;&#65039;</span> Aquarius</span></label>
+            <label><input type="radio" name="twSign" value="Pisces"><span class="sign-label"><span aria-hidden="true">&#9811;&#65039;</span> Pisces</span></label>
+            <label><input type="radio" name="twSign" value="" checked><span class="sign-label">Skip</span></label>
+          </div>
+        </fieldset>
+        <label for="twListen">When your twin usually listens</label>
+        <select id="twListen" data-listening><option value="">Skip</option></select>
+        <div class="fields">
+          <div><label for="twMonth">Spotify join month</label><select id="twMonth" data-month><option value="">Skip</option></select></div>
+          <div><label for="twYear">Spotify join year</label><select id="twYear" data-year><option value="">Skip</option></select></div>
+        </div>
+      </fieldset>
+      <fieldset data-step class="entry-step" hidden>
+        <legend tabindex="-1">The music you share</legend>
+        <p class="mute">Add the details your card shows. You can skip this step.</p>
+        <p id="chip-help" class="mute">Pick a suggestion or press Enter to add what you typed.</p>
+        <div class="fields">
+          <div><label for="hopFrom">Artist hop starts with</label><input type="text" id="hopFrom" maxlength="80"></div>
+          <div><label for="hopTo">Artist hop ends with</label><input type="text" id="hopTo" maxlength="80"></div>
+        </div>
+        <label for="twA">Artists shown for your twin</label><div class="chip-field">
+          <ul id="twAChips" class="chips" aria-label="Added entries"></ul>
+          <div class="chip-entry">
+            <input type="text" id="twA" maxlength="80" autocomplete="off" enterkeyhint="done" aria-describedby="chip-help">
+            <button class="g" type="button" id="twAAdd" aria-label="Add entry to this field">Add</button>
+          </div>
+          <div id="twASuggestions" class="music-suggestions" aria-label="Music suggestions"></div>
+          <p id="twALookup" class="music-lookup mute" role="status" hidden></p>
+        </div>
+        <label for="twT">Gifted track from your twin</label><div class="chip-field">
+          <ul id="twTChips" class="chips" aria-label="Added entries"></ul>
+          <div class="chip-entry">
+            <input type="text" id="twT" maxlength="80" autocomplete="off" enterkeyhint="done" aria-describedby="chip-help">
+            <button class="g" type="button" id="twTAdd" aria-label="Add entry to this field">Add</button>
+          </div>
+          <div id="twTSuggestions" class="music-suggestions" aria-label="Music suggestions"></div>
+          <p id="twTLookup" class="music-lookup mute" role="status" hidden></p>
+        </div>
+        <label for="shared">Shared song on the connection card</label>
+        <input type="text" id="shared" maxlength="100" placeholder="Song and artist, if shown">
+        <p class="mute">Enter at least one clue about your twin. A shared song can strengthen a two-way match.</p>
+        <div class="fields">
+          <div><label for="sharedGenre">Shared top genre</label><input type="text" id="sharedGenre" maxlength="60"></div>
+          <div><label for="sharedArtists">Top artists in common</label><input type="number" id="sharedArtists" min="0" max="1000"></div>
+          <div><label for="sharedPlays">Shared song play threshold</label><input type="number" id="sharedPlays" min="1" max="1000000"></div>
+          <div><label for="sharedAge">Shared listening decade</label><select id="sharedAge" data-decade><option value="">Skip</option></select></div>
+        </div>
+      </fieldset>
+      <fieldset data-step class="entry-step" hidden>
+        <legend tabindex="-1">Your listening profile</legend>
+        <div class="fields">
+          <div>
+            <label for="country">Your country</label>
+            <div class="place-input">
+              <span id="myCountryFlag" class="country-flag input-flag" aria-hidden="true" hidden></span>
+              <input type="text" id="country" maxlength="80" autocomplete="off" placeholder="Choose or type" role="combobox" aria-autocomplete="list" aria-controls="myCountryOptions" aria-expanded="false">
+              <ul id="myCountryOptions" class="country-options" role="listbox" aria-label="Countries" hidden></ul>
+            </div>
+          </div>
+          <div>
+            <label for="myCity">Your city or town</label>
+            <div class="place-input">
+              <span id="myCityFlag" class="country-flag input-flag" aria-hidden="true" hidden></span>
+              <input type="text" id="myCity" maxlength="60" list="myCities" autocomplete="off" placeholder="Pick country first" disabled>
+            </div>
+            <datalist id="myCities"></datalist>
+          </div>
+          <div><label for="myAge">Your age</label><input type="number" id="myAge" min="18" max="120"></div>
+        </div>
+        <fieldset class="sign-group">
+          <legend>Your star sign</legend>
+          <div class="sign-chips">
+            <label><input type="radio" name="mySign" value="Aries"><span class="sign-label"><span aria-hidden="true">&#9800;&#65039;</span> Aries</span></label>
+            <label><input type="radio" name="mySign" value="Taurus"><span class="sign-label"><span aria-hidden="true">&#9801;&#65039;</span> Taurus</span></label>
+            <label><input type="radio" name="mySign" value="Gemini"><span class="sign-label"><span aria-hidden="true">&#9802;&#65039;</span> Gemini</span></label>
+            <label><input type="radio" name="mySign" value="Cancer"><span class="sign-label"><span aria-hidden="true">&#9803;&#65039;</span> Cancer</span></label>
+            <label><input type="radio" name="mySign" value="Leo"><span class="sign-label"><span aria-hidden="true">&#9804;&#65039;</span> Leo</span></label>
+            <label><input type="radio" name="mySign" value="Virgo"><span class="sign-label"><span aria-hidden="true">&#9805;&#65039;</span> Virgo</span></label>
+            <label><input type="radio" name="mySign" value="Libra"><span class="sign-label"><span aria-hidden="true">&#9806;&#65039;</span> Libra</span></label>
+            <label><input type="radio" name="mySign" value="Scorpio"><span class="sign-label"><span aria-hidden="true">&#9807;&#65039;</span> Scorpio</span></label>
+            <label><input type="radio" name="mySign" value="Sagittarius"><span class="sign-label"><span aria-hidden="true">&#9808;&#65039;</span> Sagittarius</span></label>
+            <label><input type="radio" name="mySign" value="Capricorn"><span class="sign-label"><span aria-hidden="true">&#9809;&#65039;</span> Capricorn</span></label>
+            <label><input type="radio" name="mySign" value="Aquarius"><span class="sign-label"><span aria-hidden="true">&#9810;&#65039;</span> Aquarius</span></label>
+            <label><input type="radio" name="mySign" value="Pisces"><span class="sign-label"><span aria-hidden="true">&#9811;&#65039;</span> Pisces</span></label>
+            <label><input type="radio" name="mySign" value="" checked><span class="sign-label">Skip</span></label>
+          </div>
+        </fieldset>
+        <label for="myListen">When you usually listen</label>
+        <select id="myListen" data-listening><option value="">Skip</option></select>
+        <div class="fields">
+          <div><label for="myMonth">Spotify join month</label><select id="myMonth" data-month><option value="">Skip</option></select></div>
+          <div><label for="myYear">Spotify join year</label><select id="myYear" data-year><option value="">Skip</option></select></div>
+        </div>
+        <p id="own-chip-help" class="mute">Pick a suggestion or press Enter to add what you typed.</p>
+        <label for="myA">Your top artists</label><div class="chip-field">
+          <ul id="myAChips" class="chips" aria-label="Added entries"></ul>
+          <div class="chip-entry">
+            <input type="text" id="myA" maxlength="80" autocomplete="off" enterkeyhint="done" aria-describedby="own-chip-help">
+            <button class="g" type="button" id="myAAdd" aria-label="Add entry to this field">Add</button>
+          </div>
+          <div id="myASuggestions" class="music-suggestions" aria-label="Music suggestions"></div>
+          <p id="myALookup" class="music-lookup mute" role="status" hidden></p>
+        </div>
+        <label for="myT">Your top tracks</label><div class="chip-field">
+          <ul id="myTChips" class="chips" aria-label="Added entries"></ul>
+          <div class="chip-entry">
+            <input type="text" id="myT" maxlength="80" autocomplete="off" enterkeyhint="done" aria-describedby="own-chip-help">
+            <button class="g" type="button" id="myTAdd" aria-label="Add entry to this field">Add</button>
+          </div>
+          <div id="myTSuggestions" class="music-suggestions" aria-label="Music suggestions"></div>
+          <p id="myTLookup" class="music-lookup mute" role="status" hidden></p>
+        </div>
+        <p class="mute">Share at least two clues about yourself.</p>
+      </fieldset>
+      <fieldset data-step class="entry-step" hidden>
+      <legend tabindex="-1">Save your search</legend>
+      <label for="nick">Display name</label><input type="text" id="nick" maxlength="30" placeholder="Optional">
+      <label for="contact">How can your twin contact you?</label>
+      <input type="text" id="contact" maxlength="80" placeholder="Optional Instagram or Discord handle" aria-describedby="contact-help">
+      <p class="mute" id="contact-help">If you both add a handle and choose Connect, Twin Match shares it with your match. Your profile expires after 60 days, and you can delete it anytime.</p>
+      <label id="share-card-choice" class="row" hidden><input type="checkbox" id="share-card"> Share my screenshot after we both choose Connect</label>
+      <p id="card-reminder" class="mute" hidden>Choose a crop without details you want to keep private.</p>
+      <div class="email-preview">
+        <label class="row"><input id="email-optin" type="checkbox" aria-controls="email-entry" aria-describedby="email-note"> Save my email for a match alert</label>
+        <p class="mute" id="email-note">Your email is stored privately and never shared with matches. When email alerts are enabled, it will only be used for one match notification.</p>
+        <div id="email-entry" hidden>
+          <label for="alert-email">Email address</label>
+          <input id="alert-email" type="email" autocomplete="email" maxlength="254" aria-describedby="email-note" disabled>
+        </div>
+      </div>
+      <label class="row"><input type="checkbox" id="adult" required> I’m 18 or older</label>
+      </fieldset>
+      <span id="chip-status" class="sr-only" role="status"></span>
+      <p id="err" class="err" role="alert"></p>
+      <div class="row sp step-actions">
+        <button id="step-back" class="g" type="button" hidden>Back</button>
+        <button id="step-next" type="submit">Continue</button>
+        <button id="submit" type="submit" hidden>Find my twin</button>
+      </div>
+    </form>
+  </div>
+</section>
+<p id="demo-notice" class="mute" hidden>Local demo with fictional profiles. <a href="/demo">Switch scenarios</a></p>
+<section id="dash" hidden>
+  <div class="card row sp">
+    <span id="hi"></span>
+    <div class="row">
+      <button class="g" id="refresh" type="button">Check for matches</button>
+      <button class="g" id="del" type="button">Delete my data</button>
+    </div>
+    <p id="dash-error" class="err" role="alert"></p>
+  </div>
+  <h2>Your candidates</h2>
+  <p class="mute">Scores measure how closely the clues line up in both directions. A high score suggests a candidate. Only Spotify can verify who it paired you with.</p>
+  <p id="load-error" class="err" role="status"></p>
+  <p class="mute" id="empty" hidden>No two-way match yet. Leave this tab open to check for new matches every 20 seconds, or come back in this browser later.</p>
+  <div id="list"></div>
+  <div class="card saved-search">
+    <h2>Your search is saved</h2>
+    <p>Share Twin Match so your twin can find it too, then check back for new candidates.</p>
+    <button id="share-search" type="button">Share Twin Match</button>
+    <div class="email-preview">
+      <h3>Match alert email</h3>
+      <p class="mute" id="saved-email-note">Email delivery isn&#8217;t enabled yet. If you choose to save an address, it stays private and is for one future match alert.</p>
+      <label for="saved-alert-email">Email address</label>
+      <input id="saved-alert-email" type="email" autocomplete="email" maxlength="254" aria-describedby="saved-email-note">
+      <div class="row match-actions">
+        <button id="save-alert-email" type="button">Save email</button>
+        <button class="g" id="remove-alert-email" type="button" hidden>Remove saved email</button>
+      </div>
+      <p class="mute" id="alert-email-status" role="status"></p>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Return on another device</h2>
+    <p class="mute">Keep your private link somewhere safe. Anyone with this link can open and manage your search.</p>
+    <button class="g" id="copy-private" type="button">Copy private link</button>
+    <p class="mute" id="link-status" role="status"></p>
+    <input type="text" id="link-fallback" aria-label="Link to copy" readonly hidden>
+  </div>
+  <details class="card screenshot-settings">
+    <summary>Manage your screenshot</summary>
+    <p class="mute">Only mutual connections can view a screenshot you share. You can replace or remove it any time.</p>
+    <label class="photo-picker" for="saved-shot">
+      <span aria-hidden="true" class="photo-mark">+</span>
+      <span id="saved-shot-label">Choose screenshot</span>
+      <input type="file" id="saved-shot" accept="image/*" aria-labelledby="saved-shot-label" aria-describedby="saved-shot-name">
+    </label>
+    <p id="saved-shot-name" class="file-name mute" hidden></p>
+    <div class="row match-actions">
+      <button id="upload-shot" type="button">Save screenshot</button>
+      <button class="g" id="own-shot" type="button" hidden>View screenshot</button>
+      <button class="g" id="remove-shot" type="button" hidden>Remove</button>
+    </div>
+    <div id="own-shot-preview"></div>
+    <p class="mute" id="shot-status" role="status"></p>
+  </details>
+</section>
+<div id="dashboard-activity"></div>
+<details class="privacy-note">
+  <summary>How matching works</summary>
+  <ol>
+    <li><strong>Enter the clues on your Wrapped card.</strong> Add what you know about your twin, such as their country, town, listening habits, artists, or tracks. Then tell us a little about yourself so we can check their clues against your profile.</li>
+    <li><strong>We look for a match in both directions.</strong> Your clues should describe them, and their clues should describe you. The score starts with the weaker of the two comparisons. A shared song or matching details from both cards can raise it. Candidates appear at 50% or higher, with the closest matches first.</li>
+    <li><strong>Choose whether to connect.</strong> A score measures how well the clues line up. Only Spotify can verify who it paired you with. If you both choose Connect, you can see screenshots you chose to share and exchange contact handles if you both provided one.</li>
+  </ol>
+  <p>If nobody matches yet, your search stays active for up to 60 days. Reopen it in the same browser or use your private link to check for new candidates.</p>
+</details>
+<details class="privacy-note">
+  <summary>Privacy</summary>
+  <p>Twin Match is independent of Spotify. Screenshot previews stay in your browser unless you choose to upload one. Uploaded screenshots are visible only after both people choose Connect. When you type an artist or track, the search text may be sent to the iTunes catalog for suggestions.</p>
+  <p>Your profile and screenshot expire after 60 days. You can delete them sooner. The activity feed shows anonymous counts of searches and mutual connections. Only mutual connections can see each other&#8217;s contact handles. If you save an email for a future alert, it is stored separately and is never shared with matches.</p>
+</details>
+</main>
+<dialog id="smoke-playground" aria-label="Smoke playground">
+  <button class="smoke-done" type="button" autofocus>Done</button>
+  <p id="smoke-unavailable" role="status" hidden>Smoke needs WebGL on this device.</p>
+</dialog>
+<script src="/smokey-fluid.js"></script><script src="/app.js?v=smoke-playground"></script></body></html>
